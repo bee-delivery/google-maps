@@ -23,15 +23,54 @@ trait HelpersGeoCoding
 
     public function formatResponse($response)
     {
+        if ($error = Connection::failure($response)) {
+            return $error;
+        }
+
         $addresses = ['addresses' => []];
-        if ($response['status'] == 'ZERO_RESULTS')
+        $status = is_array($response) ? ($response['status'] ?? null) : null;
+
+        if ($status == 'ZERO_RESULTS')
             return $addresses;
 
-        foreach ($response['results'] as $result) {
+        if ($status !== 'OK') {
+            return $this->geocodingError($response, $status);
+        }
+
+        foreach ($response['results'] ?? [] as $result) {
             $addresses['addresses'][] = $this->mapAddressComponents($result);
         }
 
         return $addresses;
+    }
+
+    /*
+     * A Geocoding API (legada) responde HTTP 200 com um `status` no corpo.
+     * Qualquer status diferente de OK/ZERO_RESULTS é erro e não pode virar
+     * lista vazia, senão chave bloqueada vira "endereço não encontrado".
+     */
+    private function geocodingError($response, $status): array
+    {
+        if (!is_string($status) || $status === '') {
+            return Connection::error(502, 'Invalid response from Geocoding API: missing status');
+        }
+
+        $code = match ($status) {
+            'REQUEST_DENIED' => 403,
+            'OVER_QUERY_LIMIT', 'OVER_DAILY_LIMIT' => 429,
+            'INVALID_REQUEST' => 400,
+            default => 502,
+        };
+
+        $message = $status;
+        if (!empty($response['error_message'])) {
+            $message .= ': ' . $response['error_message'];
+        }
+
+        $error = Connection::error($code, $message);
+        $error['status'] = $status;
+
+        return $error;
     }
 
     private function mapAddressComponents($result)

@@ -62,15 +62,12 @@ trait HelpersRoutes
 
     public function formatResponse(array $response): array
     {
-        if (isset($response['error'])) {
-            return [
-                'code' => $response['error']['code'],
-                'message' => $response['error']['message']
-            ];
+        if ($error = Connection::failure($response)) {
+            return $error;
         }
 
-        $distance = (int) $response['routes'][0]['distanceMeters'] ?? 0;
-        $duration = (int) $response['routes'][0]['duration'] ?? 0;
+        $distance = (int) ($response['routes'][0]['distanceMeters'] ?? 0);
+        $duration = (int) ($response['routes'][0]['duration'] ?? 0);
 
         if ($distance == 0) {
             throw new Exception('Distance can not be zero', 404);
@@ -89,11 +86,8 @@ trait HelpersRoutes
 
     public function formatCompleteResponse(array $response): array
     {
-        if (isset($response['error'])) {
-            return [
-                'code' => $response['error']['code'],
-                'message' => $response['error']['message']
-            ];
+        if ($error = Connection::failure($response)) {
+            return $error;
         }
 
         return $response;
