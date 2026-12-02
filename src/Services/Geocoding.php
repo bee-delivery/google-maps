@@ -29,10 +29,10 @@ class Geocoding
     {
         try {
             return $this->formatResponse($this->http->get($this->formatRequest($search, $type, $restrictions, $restrictionType)));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return [
-                'code' => $e->getCode(),
-                'response' => $e->getMessage()
+                'code' => (int) $e->getCode(),
+                'response' => Connection::redact($e->getMessage())
             ];
         }
     }

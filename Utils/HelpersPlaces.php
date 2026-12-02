@@ -24,17 +24,14 @@ trait HelpersPlaces
 
     public function formatResponse(array $response): array
     {
-        if (isset($response['error'])) {
-            return [
-                'code' => $response['error']['code'],
-                'message' => $response['error']['message']
-            ];
+        if ($error = Connection::failure($response)) {
+            return $error;
         }
 
 
         $addresses = ['addresses' => []];
 
-        foreach ($response['places'] as $result) {
+        foreach ($response['places'] ?? [] as $result) {
             $addresses['addresses'][] = $this->mapAddressComponents($result);
         }
 

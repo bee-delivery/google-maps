@@ -36,10 +36,10 @@ class Routes
                     $this->formatFieldMask($optimize)
                 )
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return [
-                'code' => $e->getCode(),
-                'response' => $e->getMessage()
+                'code' => (int) $e->getCode(),
+                'response' => Connection::redact($e->getMessage())
             ];
         }
     }
@@ -59,10 +59,10 @@ class Routes
                     $personFieldMask
                 )
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return [
-                'code' => $e->getCode(),
-                'response' => $e->getMessage()
+                'code' => (int) $e->getCode(),
+                'response' => Connection::redact($e->getMessage())
             ];
         }
     }

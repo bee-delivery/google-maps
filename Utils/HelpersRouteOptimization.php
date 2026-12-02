@@ -89,13 +89,13 @@ trait HelpersRouteOptimization
      */
     public function formatResponse(array $response): OptimizedWaypointsDTO
     {
-        if ($response['error'] ?? false) {
-            throw new RouteOptimizationException($response['response']);
+        if ($error = Connection::failure($response)) {
+            throw new RouteOptimizationException($error['response'] ?: 'Error on route optimization');
         }
         
         $aggregatedRouteMetrics = Arr::get($response, 'metrics.aggregatedRouteMetrics', []);
-        $distanceInMeters = (int) $aggregatedRouteMetrics['travelDistanceMeters'] ?? 0;
-        $durationInSeconds = (int) $aggregatedRouteMetrics['travelDuration'] ?? 0;
+        $distanceInMeters = (int) ($aggregatedRouteMetrics['travelDistanceMeters'] ?? 0);
+        $durationInSeconds = (int) ($aggregatedRouteMetrics['travelDuration'] ?? 0);
 
         if ($distanceInMeters == 0) {
             throw new RouteOptimizationException('Distance can not be zero');

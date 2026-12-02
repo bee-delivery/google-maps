@@ -33,8 +33,11 @@ class RouteMatrix
             $this->formatRequest($origins, $destinations, $mode),
             $this->formatFieldMask()
         );
-        if(is_null($response) || ($response['error'] ?? false)) {
-            throw new RouteMatrixException($response['response'] ?? 'Error on getting route matrix');
+        if (!is_array($response)) {
+            throw new RouteMatrixException('Error on getting route matrix');
+        }
+        if ($error = Connection::failure($response)) {
+            throw new RouteMatrixException($error['response'] ?: 'Error on getting route matrix');
         }
         return array_map(fn (array $response) => RouteMatrixResponseDTO::fromResponse($response), $response);
     }

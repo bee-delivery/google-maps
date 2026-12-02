@@ -43,11 +43,8 @@ trait HelpersAutoComplete
 
     public function formatResponse($response)
     {
-        if (isset($response['error'])) {
-            return [
-                'code' => $response['error']['code'],
-                'message' => $response['error']['message']
-            ];
+        if ($error = Connection::failure($response)) {
+            return $error;
         }
 
         $predictions = [];
@@ -57,9 +54,9 @@ trait HelpersAutoComplete
                     $predictions['predictions'][] = [
                         'description' => $item['placePrediction']['text']['text'],
                         'placeId' => $item['placePrediction']['placeId'],
-                        'mainText' => $item['placePrediction']['structuredFormat']['mainText']['text'],
-                        'secondaryText' => $item['placePrediction']['structuredFormat']['secondaryText']['text'],
-                        'is_establishment' => in_array('establishment', $item['placePrediction']['types']),
+                        'mainText' => $item['placePrediction']['structuredFormat']['mainText']['text'] ?? '',
+                        'secondaryText' => $item['placePrediction']['structuredFormat']['secondaryText']['text'] ?? '',
+                        'is_establishment' => in_array('establishment', $item['placePrediction']['types'] ?? []),
                     ];
                 }
             }
